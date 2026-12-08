@@ -9,10 +9,12 @@ a{color:inherit;text-underline-offset:.23em}
 .mast nav{display:flex;align-items:center;justify-content:center;gap:clamp(.8rem,4vw,2rem);min-height:68px;flex-wrap:wrap;padding-block:10px}
 .mast a{font-size:.9rem;text-decoration:none}.mast a:hover{text-decoration:underline}.mast .wordmark{font:italic bold 1.35rem var(--serif)}
 main section{text-align:center}
-.hero{display:grid;align-items:center;gap:2rem;padding-block:3.5rem}
+.hero{position:relative;isolation:isolate;display:grid;place-items:center;padding:clamp(2.25rem,7vw,6rem) 1rem;background:var(--wine)}
+.hero-photo{position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover;object-position:center 56%}
+.hero-letter{width:min(100%,38rem);padding:clamp(1rem,4vw,2.1rem);border:9px solid transparent;border-image:repeating-linear-gradient(135deg,var(--cherry) 0 9px,var(--cream) 9px 18px) 9;background:var(--paper);box-shadow:0 .5rem 2rem #41232575}
 .kicker{font-size:.83rem;text-transform:uppercase;letter-spacing:.19em;font-weight:800;margin:0 0 1rem;color:var(--cherry)}
 h1,h2,h3{font-family:var(--serif);color:var(--wine);line-height:1.02;margin:0}
-h1{font-size:clamp(3rem,8.1vw,7.5rem);letter-spacing:-.075em}
+h1{font-size:clamp(2.45rem,6vw,4.85rem);letter-spacing:-.075em}
 h1 em{font-weight:400;color:var(--cherry)}
 h2{font-size:clamp(2.45rem,5.7vw,5rem);letter-spacing:-.055em}
 h3{font-size:1.43rem;line-height:1.15}
@@ -22,7 +24,6 @@ h3{font-size:1.43rem;line-height:1.15}
 .button,#retry{display:inline-block;padding:.78rem 1.15rem;background:var(--cherry);color:white;border:1px solid transparent;border-radius:3px;font:700 .95rem/1.45 system-ui,sans-serif;text-decoration:none;cursor:pointer}
 .button:hover,#retry:hover{background:var(--wine)}.text-link{font-weight:750;color:var(--wine)}
 .deadline{font-size:.9rem;margin:.85rem 0 0}
-.hero-photo{display:block;justify-self:center;width:min(100%,440px);height:auto;border:6px double var(--wine)}
 .band,.diet{padding-block:clamp(3.5rem,7vw,6.5rem)}
 .how{background:var(--pink);border-block:1px solid var(--line)}
 .steps,.registry ul{list-style:none;padding:0;margin:2rem 0}
@@ -42,5 +43,4 @@ h3{font-size:1.43rem;line-height:1.15}
 .closing{text-align:center;background:var(--wine);color:var(--cream);border-top:8px solid transparent;border-image:repeating-linear-gradient(125deg,#b22945 0 9px,#ffe9dc 9px 18px) 8}
 .closing h2,.closing .kicker{color:inherit}.closing .button{background:var(--cream);color:var(--wine)}.closing .button:hover{background:var(--pink)}
 @media(min-width:560px){.steps{grid-template-columns:repeat(2,1fr)}}
-@media(min-width:840px){.hero{grid-template-columns:1.16fr .84fr;padding-block:4.5rem 5rem}.steps{grid-template-columns:repeat(4,1fr);gap:1.4rem}}
-@media(min-width:1100px){h1{font-size:clamp(5.5rem,6.8vw,6.6rem)}.hero{padding-top:3.5rem}}
+@media(min-width:840px){.steps{grid-template-columns:repeat(4,1fr);gap:1.4rem}}
