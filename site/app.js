@@ -12,13 +12,6 @@ const isFinal = config.finalQuantity !== null;
 const quantity = config.finalQuantity ?? config.preliminaryQuantity;
 const quantityText = !isFinal && quantity === 24 ? 'two dozen cookies' : `${quantity} cookies`;
 document.querySelector('[data-quantity-inline]').textContent = isFinal ? quantityText : `approximately ${quantityText}`;
-document.querySelector('#quantity-title').textContent = isFinal
-  ? `Please bring ${quantityText}!`
-  : `Plan for approximately ${quantityText}!`;
-document.querySelector('#quantity-note').textContent = isFinal
-  ? 'This is the confirmed quantity for the swap.'
-  : `The final quantity will be confirmed after RSVPs close on ${config.deadline.replace(/, \d{4}$/, '')}.`;
-
 const status = document.querySelector('#registry-status');
 const retry = document.querySelector('#retry');
 const cookies = document.querySelector('#cookies');
@@ -36,7 +29,6 @@ function renderRegistry(data) {
   }
 
   for (const key of keys) document.getElementById(key).textContent = data[key];
-  document.querySelector('#goal-count').textContent = data.compatible;
   cookies.replaceChildren(...data.cookies.map(cookie => {
     const row = document.createElement('li');
     const name = document.createElement('strong');
