@@ -7,6 +7,6 @@ window.cookieSwap = {
   finalQuantity: null,
   dietaryGoal: 3,
   formUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSdDiRARFCXPLUcxk5fc9kTYabNTLItD9ZhZSmSld2I0-KZ4FA/viewform',
-  registryUrl: '/api/registry',
+  registryUrl: 'https://script.google.com/macros/s/AKfycbywWL4wwuwiWm2oV1rms4gMQEzwXxFocjobb_d8JKPyYjTvmYJvTADizvs-4Qg2CxymfA/exec',
   refreshMs: 60000
 };
