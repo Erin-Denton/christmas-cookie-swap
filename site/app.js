@@ -15,6 +15,8 @@ document.querySelector('[data-quantity-inline]').textContent = isFinal ? quantit
 const status = document.querySelector('#registry-status');
 const retry = document.querySelector('#retry');
 const cookies = document.querySelector('#cookies');
+const holidayEmojis = ['🎄', '❄️', '☃️', '🎁', '🧣', '🛷', '🔔', '✨'];
+const cookieEmojis = new Map();
 let lastSuccess = false;
 let loading = false;
 
@@ -32,7 +34,13 @@ function renderRegistry(data) {
   cookies.replaceChildren(...data.cookies.map(cookie => {
     const row = document.createElement('li');
     const name = document.createElement('strong');
-    name.textContent = cookie.name;
+    if (!cookieEmojis.has(cookie.name)) {
+      cookieEmojis.set(cookie.name, holidayEmojis[Math.floor(Math.random() * holidayEmojis.length)]);
+    }
+    const decoration = document.createElement('span');
+    decoration.setAttribute('aria-hidden', 'true');
+    decoration.textContent = cookieEmojis.get(cookie.name);
+    name.append(decoration, ' ', cookie.name);
     row.append(name);
     if (cookie.guest) {
       const guest = document.createElement('span');
