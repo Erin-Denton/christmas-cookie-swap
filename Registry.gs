@@ -1,27 +1,39 @@
 const HEADERS = {
   timestamp: 'Timestamp',
-  guest: "What's your name / family name bringing cookies?",
   total: 'How many total people are you bringing (including yourself)',
   cookie: 'What is the title of the cookie you are making?',
+  cookies: 'What is the title of the cookie/cookies you are making? (separate by comma)',
   status: 'RSVP status',
   first: 'Registry first name',
   gluten: 'Gluten-free',
   dairy: 'Dairy-free'
 };
 
+function doGet() {
+  try {
+    return reply_(readRegistry_());
+  } catch (error) {
+    console.error(error.message);
+    return reply_({ ok: false });
+  }
+}
+
 function doPost(event) {
   try {
-    const settings = PropertiesService.getScriptProperties();
-    const key = settings.getProperty('REGISTRY_KEY');
-    const request = JSON.parse(event.postData.contents);
-    if (!key || key.length < 32 || request.key !== key) return reply_({ ok: false });
-
-    const sheet = SpreadsheetApp.openById(settings.getProperty('RESPONSE_SHEET_ID'))
-      .getSheetByName('Form Responses 1');
-    return reply_(summarize_(sheet.getDataRange().getDisplayValues()));
+    const key = PropertiesService.getScriptProperties().getProperty('REGISTRY_KEY');
+    if (!key || key.length < 32 || JSON.parse(event.postData.contents).key !== key) {
+      return reply_({ ok: false });
+    }
+    return reply_(readRegistry_());
   } catch {
     return reply_({ ok: false });
   }
+}
+
+function readRegistry_() {
+  const id = PropertiesService.getScriptProperties().getProperty('RESPONSE_SHEET_ID');
+  const sheet = SpreadsheetApp.openById(id).getSheetByName('Form Responses 1');
+  return summarize_(sheet.getDataRange().getDisplayValues());
 }
 
 function reply_(data) {
@@ -31,10 +43,11 @@ function reply_(data) {
 
 function summarize_(table) {
   const [headers, ...rows] = table;
-  const column = Object.fromEntries(Object.entries(HEADERS).map(([key, title]) => [key, headers.indexOf(title)]));
-  for (const key of ['timestamp', 'guest', 'total', 'cookie']) {
+  const column = Object.fromEntries(Object.entries(HEADERS).map(([key, title]) => [key, headers.findIndex(header => String(header).trim() === title)]));
+  for (const key of ['timestamp', 'total']) {
     if (column[key] < 0) throw new Error(`Missing header: ${HEADERS[key]}`);
   }
+  if (column.cookie < 0 && column.cookies < 0) throw new Error('Missing cookie title header');
   const text = value => String(value ?? '').trim().replace(/\s+/g, ' ');
   const normalized = value => text(value).normalize('NFKC').toLowerCase();
   const affirmative = value => ['yes', 'true'].includes(normalized(value));
@@ -50,17 +63,23 @@ function summarize_(table) {
     const partySize = Number(text(row[column.total]));
     attendees += Number.isSafeInteger(partySize) && partySize > 0 ? partySize : 1;
 
-    const name = text(row[column.cookie]);
-    if (!name) continue;
+    const titles = text(row[column.cookies]) || text(row[column.cookie]);
+    const names = new Map();
+    for (const part of titles.split(',')) {
+      const name = text(part);
+      if (name && !names.has(normalized(name))) names.set(normalized(name), name);
+    }
 
-    // A family-name answer is ambiguous. Publish only an organizer-confirmed first name.
+    // The form accepts family names. Only use the organizer-confirmed first-name column.
     const guest = text(row[column.first]).match(/^[\p{L}\p{M}][\p{L}\p{M}'’\-]*(?=\s|$)/u)?.[0] ?? '';
+    // A dietary flag is confirmed only when it covers all cookies in the response.
     const glutenFree = affirmative(row[column.gluten]);
     const dairyFree = affirmative(row[column.dairy]);
-    const key = normalized(name);
-    varieties.add(key);
-    if (glutenFree && dairyFree) compatible.add(key);
-    cookies.push({ name, guest, glutenFree, dairyFree });
+    for (const [key, name] of names) {
+      varieties.add(key);
+      if (glutenFree && dairyFree) compatible.add(key);
+      cookies.push({ name, guest, glutenFree, dairyFree });
+    }
   }
   cookies.sort((a, b) => a.name.localeCompare(b.name));
   return { ok: true, attendees, varieties: varieties.size, compatible: compatible.size, cookies };
