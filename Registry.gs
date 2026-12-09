@@ -6,7 +6,8 @@ const HEADERS = {
   status: 'RSVP status',
   first: 'Registry first name',
   gluten: 'Gluten-free',
-  dairy: 'Dairy-free'
+  dairy: 'Dairy-free',
+  dietaryCredit: 'GF/DF tally credit'
 };
 
 function doGet() {
@@ -53,6 +54,7 @@ function summarize_(table) {
   const affirmative = value => ['yes', 'true'].includes(normalized(value));
   const varieties = new Set();
   const compatible = new Set();
+  const partialCredit = new Set();
   const cookies = [];
   let attendees = 0;
 
@@ -75,12 +77,16 @@ function summarize_(table) {
     // A dietary flag is confirmed only when it covers all cookies in the response.
     const glutenFree = affirmative(row[column.gluten]);
     const dairyFree = affirmative(row[column.dairy]);
+    const glutenFreePlanned = !glutenFree && normalized(row[column.gluten]) === 'planned';
     for (const [key, name] of names) {
       varieties.add(key);
       if (glutenFree && dairyFree) compatible.add(key);
-      cookies.push({ name, guest, glutenFree, dairyFree });
+      if (text(row[column.dietaryCredit]) === '0.5') partialCredit.add(key);
+      cookies.push({ name, guest, glutenFree, dairyFree, glutenFreePlanned });
     }
   }
   cookies.sort((a, b) => a.name.localeCompare(b.name));
-  return { ok: true, attendees, varieties: varieties.size, compatible: compatible.size, cookies };
+  const halfCredit = [...partialCredit].filter(key => !compatible.has(key)).length / 2;
+  return { ok: true, attendees, varieties: varieties.size, compatible: compatible.size,
+    compatibleTally: compatible.size + halfCredit, cookies };
 }
