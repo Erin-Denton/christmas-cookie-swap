@@ -31,6 +31,9 @@ function renderRegistry(data) {
   }
 
   for (const key of keys) document.getElementById(key).textContent = data[key];
+  if (Number.isFinite(data.compatibleTally)) {
+    document.getElementById('compatible').textContent = data.compatibleTally;
+  }
   cookies.replaceChildren(...data.cookies.map(cookie => {
     const row = document.createElement('li');
     const name = document.createElement('strong');
@@ -42,17 +45,25 @@ function renderRegistry(data) {
     decoration.textContent = cookieEmojis.get(cookie.name);
     name.append(decoration, ' ', cookie.name);
     row.append(name);
+    const badges = [
+      [cookie.glutenFree, '🚫🌾', 'Gluten-free'],
+      [cookie.glutenFreePlanned, '🚫🌾', 'Gluten-free version planned'],
+      [cookie.dairyFree, '🚫🥛', 'Dairy-free']
+    ];
+    for (const [enabled, symbol, label] of badges) {
+      if (!enabled) continue;
+      const badge = document.createElement('span');
+      badge.className = 'badge';
+      badge.setAttribute('role', 'img');
+      badge.setAttribute('aria-label', label);
+      badge.title = label;
+      badge.textContent = symbol;
+      row.append(badge);
+    }
     if (cookie.guest) {
       const guest = document.createElement('span');
       guest.textContent = `From ${cookie.guest}`;
       row.append(guest);
-    }
-    for (const [enabled, label] of [[cookie.glutenFree, 'Gluten-free'], [cookie.dairyFree, 'Dairy-free']]) {
-      if (!enabled) continue;
-      const badge = document.createElement('span');
-      badge.className = 'badge';
-      badge.textContent = label;
-      row.append(badge);
     }
     return row;
   }));
