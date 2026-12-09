@@ -1,5 +1,5 @@
 window.cookieSwap = {
-  date: 'Thursday, December 17, 2026',
+  date: 'Friday, December 18, 2026',
   time: '6–9 PM',
   hosts: 'Paige Lavoie & Erin Denton',
   deadline: 'December 12, 2026',
