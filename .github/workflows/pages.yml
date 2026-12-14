@@ -27,7 +27,7 @@ jobs:
       - name: Add public event location
         run: |
           cat > site/location.js <<'LOCATION'
-          window.cookieSwapAddress = "Paige's House!";
+          window.cookieSwapAddress = "Erin's House";
           LOCATION
       - uses: actions/upload-pages-artifact@v4
         with:
